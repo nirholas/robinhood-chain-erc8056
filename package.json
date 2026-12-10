@@ -15,7 +15,12 @@
     "robinhood-chain",
     "chainlink",
     "solidity",
-    "viem"
+    "viem",
+    "erc-20",
+    "evm",
+    "web3",
+    "scaled-ui-amount",
+    "typescript"
   ],
   "license": "SEE LICENSE IN LICENSE",
   "author": "nirholas (https://x.com/nichxbt)",
@@ -67,7 +72,7 @@
     "test": "npm run build:contracts && vitest run tests",
     "test:watch": "vitest",
     "test:sol": "forge test -vv",
-    "verify:onchain": "node scripts/verify-onchain.mjs",
+    "verify:onchain": "npm run build && node scripts/verify-onchain.mjs",
     "example:portfolio": "tsx examples/portfolio.ts",
     "example:pricing": "tsx examples/pricing.ts",
     "prepublishOnly": "npm run build && npm test"

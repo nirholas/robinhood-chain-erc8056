@@ -5,7 +5,7 @@ description: Convert Robinhood Stock Token balances and Chainlink prices correct
 
 # ERC-8056 multiplier math
 
-`erc8056` is a TypeScript library (npm `erc8056`, Node 20+, peer dependency `viem`). A Stock Token has two units: TOKEN (what `balanceOf` returns, never changes on a corporate action) and SHARE-EQUIVALENT (what the holder economically owns). `uiMultiplier()` is the 1e18-scaled shares-per-token ratio. Install with `npm install erc8056 viem`.
+`erc8056` is a TypeScript library (npm `erc8056`, Node ^22.20.0 || >=24.5.0, peer dependency `viem`). A Stock Token has two units: TOKEN (what `balanceOf` returns, never changes on a corporate action) and SHARE-EQUIVALENT (what the holder economically owns). `uiMultiplier()` is the 1e18-scaled shares-per-token ratio. Install with `npm install erc8056 viem`.
 
 ## The two rules
 

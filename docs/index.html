@@ -3,8 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>erc8056: corporate actions for tokenized equities, without rebasing</title>
-<meta name="description" content="Reference implementation and canonical explainer for ERC-8056 (uiMultiplier()), the corporate-actions standard behind Robinhood's Stock Tokens on chain 4663. Solidity reference contracts plus exact-bigint TypeScript helpers.">
+<title>erc8056: ERC-8056 uiMultiplier() library for Robinhood Chain Stock Tokens</title>
+<meta name="description" content="erc8056 is a Solidity and TypeScript library for ERC-8056 (uiMultiplier()), the corporate-actions standard behind Robinhood Chain Stock Tokens: exact-bigint share-equivalent balances, multiplier-adjusted prices and a reference contract.">
+<link rel="canonical" href="https://nirholas.github.io/robinhood-chain-erc8056/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="erc8056">
+<meta property="og:title" content="erc8056: ERC-8056 uiMultiplier() library for Robinhood Chain Stock Tokens">
+<meta property="og:description" content="How to read, price and value ERC-8056 tokens on Robinhood Chain without mixing up tokens and shares.">
+<meta property="og:url" content="https://nirholas.github.io/robinhood-chain-erc8056/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="erc8056: ERC-8056 uiMultiplier() library for Robinhood Chain Stock Tokens">
+<meta name="twitter:description" content="How to read, price and value ERC-8056 tokens on Robinhood Chain without mixing up tokens and shares.">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "erc8056", "description": "Solidity and TypeScript library for ERC-8056 uiMultiplier(): share-equivalent balances, multiplier-adjusted pricing and a reference implementation for Robinhood Chain Stock Tokens.", "codeRepository": "https://github.com/nirholas/robinhood-chain-erc8056", "programmingLanguage": "TypeScript", "url": "https://nirholas.github.io/robinhood-chain-erc8056/", "author": {"@type": "Person", "name": "nirholas", "url": "https://github.com/nirholas"}}
+</script>
 <link rel="stylesheet" href="./site.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%88%3C/text%3E%3C/svg%3E">
 </head>
@@ -227,7 +239,7 @@ const multiplier = await readUiMultiplier(client, SGOV)
 const balance = tokenAmount(1_000_000_000_000_000_000_000n) // 1000 SGOV tokens
 
 console.log(toDecimalString(balance, 18))                             // '1000'  &lt;- tokens
-console.log(toDecimalString(shareEquivalent(balance, multiplier), 18)) // '1000.957519890990718'  &lt;- shares</code></pre>
+console.log(toDecimalString(shareEquivalent(balance, multiplier), 18)) // '1011.721228733664937'  &lt;- shares (SGOV on 2026-12-10)</code></pre>
     <p class="sub">
       Never print <code>balanceOf</code> as a share count. <code>readUiMultiplier</code>
       resolves a pre-ERC-8056 token to <code>1e18</code> instead of throwing, and
@@ -243,8 +255,8 @@ console.log(toDecimalString(shareEquivalent(balance, multiplier), 18)) // '1000.
   tokenAmount, tokenPriceFromFeed, uiMultiplier,
 } from 'erc8056'
 
-const answer = 10_068_131_213n                             // live SGOV Chainlink answer, 8 decimals
-const multiplier = uiMultiplier(1_000_957_519_890_990_718n)
+const answer = 10_068_131_213n                             // an SGOV Chainlink answer, 8 decimals (captured value)
+const multiplier = uiMultiplier(1_000_957_519_890_990_718n) // the SGOV multiplier at the same capture
 
 const perToken = tokenPriceFromFeed(answer, 8)             // rule 1: no adjustment
 const perShare = sharePriceFromFeed(answer, 8, multiplier) // rule 1: DIVIDE
@@ -292,33 +304,39 @@ contract MyStockToken is ERC8056 {
 <section class="block" id="evidence">
   <h2>This is live, not theoretical</h2>
   <p class="sub">
-    93 of the 95 canonical Stock Tokens sit at exactly <code>1e18</code> today. Two do not,
-    and they prove the mechanism is load-bearing right now. Reproduce with
-    <code>npm run verify:onchain</code>.
+    On 2026-12-10, 32 of the 95 canonical Stock Tokens had a multiplier other than
+    <code>1e18</code>, from 1.001 up to exactly 8, so the mechanism is load-bearing right
+    now. Reproduce with <code>npm run verify:onchain</code> (it builds <code>dist/</code> first).
   </p>
 
 <pre><code>Robinhood Chain mainnet (chain 4663) via https://rpc.mainnet.chain.robinhood.com
-Block 14994060
+Block 134628005
 
 Checking ERC-8056 invariants across all 95 canonical Stock Tokens...
   95/95 tokens implement uiMultiplier()
   totalSupplyUI() == truncating mulDiv(totalSupply, uiMultiplier, 1e18) on every one of them
 
 Tokens with a corporate action already applied (uiMultiplier != 1.0):
-  SGOV   0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5  uiMultiplier() = 1000957519890990718
-         = 1.000957519890990718 shares per token   iShares 0-3 Month Treasury Bond
+  AAPL   0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9  uiMultiplier() = 1001090616965388660
+         = 1.00109061696538866 shares per token   Apple - Robinhood Token
+  SGOV   0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5  uiMultiplier() = 1011721228733664937
+         = 1.011721228733664937 shares per token   iShares 0-3 Month Treasury Bond - Robinhood Token
+  SNDK   0xB90A19fF0Af67f7779afF50A882A9CfF42446400  uiMultiplier() = 8000000000000000000
+         = 8 shares per token   Sandisk Corporation - Robinhood Token
   WEEK   0xc93a8c440CEa26D7445dF01729f193b27965099f  uiMultiplier() = 2006182524271844660
-         = 2.00618252427184466 shares per token   Roundhill Weekly T-Bill ETF
+         = 2.00618252427184466 shares per token   Roundhill Weekly T-Bill ETF - Robinhood Token
+  ... (the script prints all 32; four are shown here)
 
-Rule 1 on live data (SGOV, feed 0xa0DF4ee0fFf975306345875E3548Fcc519577A11):
-  Chainlink answer            10068131213 (100.68131213 per TOKEN)
-  divided by the multiplier   100.58499999 per SHARE
-  the wrong way (multiply)    100.77771648 &lt;- overstates the share price
+Rule 1 on live data (AAPL, feed 0x6B22A786bAa607d76728168703a39Ea9C99f2cD0):
+  Chainlink answer            34832544231 (348.32544231 per TOKEN)
+  divided by the multiplier   347.94596653 per SHARE
+  the wrong way (multiply)    348.70533194 &lt;- overstates the share price
 
 Pre-ERC-8056 fallback (a real contract with no uiMultiplier()):
-  WETH   0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73  implemented = false, resolves to 1e18 [OK]
+  WETH   0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73  implemented = false, resolves to 1000000000000000000 [OK]
 
-PASS: 95 tokens verified, 2 with a live corporate action applied.</code></pre>
+PASS: 95 tokens verified, 32 with a live corporate action applied, totalSupplyUI() matches
+truncating mulDiv everywhere, and a non-8056 contract resolves to 1e18 without throwing.</code></pre>
 
   <div class="grid three" style="margin-top:18px">
     <div class="card">
@@ -330,11 +348,12 @@ PASS: 95 tokens verified, 2 with a live corporate action applied.</code></pre>
       </p>
     </div>
     <div class="card">
-      <h3>The non-1.0 multipliers are accruals</h3>
+      <h3>The non-1.0 multipliers are in use and move</h3>
       <p>
-        SGOV and WEEK are T-bill funds whose multipliers grow as income is distributed. Their
-        holders own more shares than their balances say, continuously. A tracker printing
-        <code>balanceOf</code> as shares is already wrong on these two today.
+        29 of the 32 sit between 1.0 and about 1.026, the shape of distributions accruing into
+        the multiplier; WEEK is 2.006, SOXX 3.001 and SNDK exactly 8. Holders of all 32 own
+        more shares than their balances say. A tracker printing <code>balanceOf</code> as
+        shares is already wrong on them today.
       </p>
     </div>
     <div class="card">
@@ -368,6 +387,19 @@ PASS: 95 tokens verified, 2 with a live corporate action applied.</code></pre>
         <tr><td><code>npm run verify:onchain</code></td><td>The live mainnet output above.</td></tr>
       </tbody>
     </table>
+  </div>
+</section>
+
+<section class="block" id="faq">
+  <h2>FAQ</h2>
+  <p class="sub">Short answers. The README has the full reference.</p>
+  <div class="grid three">
+    <div class="card"><h3>What is ERC-8056?</h3><p>A Draft ERC, "Scaled UI Amount Extension for ERC-20 Tokens". A global <code>uiMultiplier()</code> says how many shares one token represents; splits change it instead of any balance.</p></div>
+    <div class="card"><h3>Is the Chainlink price per token or per share?</h3><p>Per token. It is already multiplier-adjusted: divide by the multiplier for a share price, never multiply.</p></div>
+    <div class="card"><h3>How do I get a share count?</h3><p><code>balance * uiMultiplier / 1e18</code>, truncating. <code>shareEquivalent</code> matches on-chain <code>balanceOfUI</code> exactly.</p></div>
+    <div class="card"><h3>What if a token has no <code>uiMultiplier()</code>?</h3><p>It resolves to <code>1e18</code> with <code>implemented: false</code>. A transport failure is not treated as a missing function; it propagates.</p></div>
+    <div class="card"><h3>Does this package write?</h3><p>No. It only reads. The Solidity reference in <code>contracts/</code> is a base for your own token.</p></div>
+    <div class="card"><h3>Which Node versions?</h3><p><code>^22.20.0 || &gt;=24.5.0</code>. <code>viem</code> is a peer dependency.</p></div>
   </div>
 </section>
 

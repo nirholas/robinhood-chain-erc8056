@@ -1,12 +1,13 @@
 # robinhood-chain-erc8056
 
-> Reference implementation and canonical explainer for ERC-8056 (uiMultiplier()), the corporate-actions standard behind Robinhood's Stock Tokens. npm: erc8056.
+> erc8056 (npm `erc8056`, repository `robinhood-chain-erc8056`) is a Solidity and TypeScript library that implements ERC-8056 (`uiMultiplier()`), the corporate-actions standard behind Stock Tokens on Robinhood Chain (chain ID 4663): exact-bigint share-equivalent balances, multiplier-adjusted pricing and a reference contract. ERC-8056 is a Draft ERC.
 
 robinhood-chain-erc8056 is an open-source repository by nirholas, part of the three.ws ecosystem.
 
 ## Docs
 
 - [README](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md): install, usage and reference
+- [What erc8056 does not do](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#what-erc8056-does-not-do)
 - [The problem](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#the-problem)
 - [The two rules](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#the-two-rules)
 - [Evidence: this is live, not theoretical](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#evidence-this-is-live-not-theoretical)
@@ -15,6 +16,8 @@ robinhood-chain-erc8056 is an open-source repository by nirholas, part of the th
 - [A worked example: the 4:1 split](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#a-worked-example-the-41-split)
 - [Repository layout](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#repository-layout)
 - [API reference](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#api-reference)
+- [FAQ](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md#faq)
+- [Integration checklist](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/INTEGRATION.md)
 - [AGENTS.md](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/AGENTS.md): guidance for coding agents
 - [Full text for LLMs](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/llms-full.txt): the README inlined
 
@@ -24,5 +27,7 @@ robinhood-chain-erc8056 is an open-source repository by nirholas, part of the th
 - [Issues](https://github.com/nirholas/robinhood-chain-erc8056/issues)
 - [Discussions](https://github.com/nirholas/robinhood-chain-erc8056/discussions)
 - [Homepage](https://nirholas.github.io/robinhood-chain-erc8056/)
+- [npm package](https://www.npmjs.com/package/erc8056)
+- [ERC-8056 on eips.ethereum.org](https://eips.ethereum.org/EIPS/eip-8056)
 - [three.ws](https://three.ws): the platform this is part of
 - [All repositories by nirholas](https://github.com/nirholas/nirholas#readme)

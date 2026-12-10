@@ -1,0 +1,17 @@
+# erc8056
+
+> erc8056 (npm `erc8056`, repository `robinhood-chain-erc8056`) is a Solidity and TypeScript library that implements ERC-8056 (`uiMultiplier()`), the corporate-actions standard behind Stock Tokens on Robinhood Chain (chain ID 4663): exact-bigint share-equivalent balances, multiplier-adjusted pricing and a reference contract. ERC-8056 is a Draft ERC.
+
+## Docs
+
+- [Docs site](https://nirholas.github.io/robinhood-chain-erc8056/): the problem, the two rules, a worked 4:1 split, live evidence
+- [README](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/README.md): full reference, including the FAQ
+- [INTEGRATION.md](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/INTEGRATION.md): checklist for wiring it into a product
+- [Full text for LLMs](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/llms-full.txt): the README inlined
+- [AGENTS.md](https://github.com/nirholas/robinhood-chain-erc8056/blob/HEAD/AGENTS.md): build, test and rules for coding agents
+
+## Project
+
+- [Source](https://github.com/nirholas/robinhood-chain-erc8056)
+- [npm package](https://www.npmjs.com/package/erc8056)
+- [ERC-8056 on eips.ethereum.org](https://eips.ethereum.org/EIPS/eip-8056)

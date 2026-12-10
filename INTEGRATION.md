@@ -130,15 +130,18 @@ Three workable policies, in order of preference:
 ## 6. Test against a non-1.0 multiplier before you ship
 
 The reason this bug class ships so easily is that every code path looks correct while the
-multiplier is 1.0, and 93 of 95 tokens are at 1.0 today. Test against one that is not:
+multiplier is 1.0, and most tokens are close to it (32 of 95 differ on 2026-12-10, most by a few percent). Test against one that is not:
 
 | Token | Address | Multiplier |
 |---|---|---|
-| SGOV | `0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5` | `1000957519890990718` |
+| SGOV | `0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5` | `1011721228733664937` |
 | WEEK | `0xc93a8c440CEa26D7445dF01729f193b27965099f` | `2006182524271844660` |
+| SOXX | `0x75742c18BC1f1C5c5f448f4C9D9C6F66dafAAa38` | `3001352514631277880` |
+| SNDK | `0xB90A19fF0Af67f7779afF50A882A9CfF42446400` | `8000000000000000000` |
 
-WEEK is the better test: at 2.006 shares per token the divergence is large enough to be
-obvious in a UI, so a wrong conversion is visible rather than a rounding-sized discrepancy.
+SNDK, SOXX and WEEK are the better tests: at 8, 3.001 and 2.006 shares per token the
+divergence is large enough to be obvious in a UI, so a wrong conversion is visible rather
+than a rounding-sized discrepancy. (Values from 2026-12-10.)
 
 Run `npm run verify:onchain` for the current values. They move as income accrues.
 

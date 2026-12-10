@@ -81,10 +81,10 @@ export function formatPrice<U extends PriceUnit>(price: Price<U>): string {
  * Render a 1e18-scaled multiplier with a plain-language reading of what it means.
  *
  * The wording deliberately does not claim a split ratio for an arbitrary
- * multiplier above 1.0. On live Robinhood Chain the non-1.0 multipliers belong to
- * income-accruing funds (SGOV at 1.000957..., WEEK at 2.006182...), where the
+ * multiplier above 1.0. On live Robinhood Chain most non-1.0 multipliers are a
+ * few percent above 1.0 (SGOV at 1.011721..., AAPL at 1.001090...), where the
  * multiplier grew through distributions rather than a single split. Printing
- * "1.000957:1 split applied" for that would be actively misleading.
+ * "1.011721:1 split applied" for that would be actively misleading.
  *
  * @example
  * ```ts

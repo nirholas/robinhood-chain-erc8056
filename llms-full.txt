@@ -1,10 +1,12 @@
 # robinhood-chain-erc8056
 
-> Reference implementation and canonical explainer for ERC-8056 (uiMultiplier()), the corporate-actions standard behind Robinhood's Stock Tokens. npm: erc8056.
+> erc8056 (npm `erc8056`, repository `robinhood-chain-erc8056`) is a Solidity and TypeScript library that implements ERC-8056 (`uiMultiplier()`), the corporate-actions standard behind Stock Tokens on Robinhood Chain (chain ID 4663): exact-bigint share-equivalent balances, multiplier-adjusted pricing and a reference contract. ERC-8056 is a Draft ERC.
 
-# erc8056
+# erc8056: ERC-8056 `uiMultiplier()` reference implementation for Robinhood Chain Stock Tokens
 
-**Reference implementation and canonical explainer for ERC-8056 (`uiMultiplier()`), the corporate-actions standard behind Robinhood's Stock Tokens on [Robinhood Chain](https://docs.robinhood.com/chain/) (chain ID 4663).**
+**erc8056 (npm package `erc8056`, repository `robinhood-chain-erc8056`) is a Solidity and TypeScript library that implements ERC-8056 (`uiMultiplier()`, "Scaled UI Amount Extension for ERC-20 Tokens"), the corporate-actions standard behind Robinhood's Stock Tokens on [Robinhood Chain](https://docs.robinhood.com/chain/) (chain ID 4663), with exact-bigint helpers for share-equivalent balances and multiplier-adjusted prices.**
+
+ERC-8056 is a [Draft ERC on eips.ethereum.org](https://eips.ethereum.org/EIPS/eip-8056), not a finalized one.
 
 Two things ship here: an auditable Solidity reference implementation, and the exact-bigint
 TypeScript library that makes integrating it hard to get wrong. If you display a portfolio,
@@ -12,6 +14,14 @@ price a token, or index transfers of a tokenized equity, this is the standard yo
 handle, and there are exactly two rules you have to get right.
 
 Docs: **https://nirholas.github.io/robinhood-chain-erc8056/**
+
+## What erc8056 does not do
+
+- It does not write. There are no transaction helpers for applying a corporate action; that belongs to a token's issuer or transfer agent.
+- It does not depend on `hoodchain` at runtime (dev-only, for the token registry in the examples and the live check). The published package has no opinion about which tokens exist.
+- It does not read prices. It converts a Chainlink answer you already fetched.
+- It does not assume a multiplier of `1.0`, and it does not hide an RPC failure behind one.
+- It is not a finalized standard: ERC-8056 is a Draft ERC.
 
 ## The problem
 
@@ -55,36 +65,45 @@ share price with a raw balance does not compile.
 
 ## Evidence: this is live, not theoretical
 
-The standard is easy to dismiss because 93 of the 95 canonical Stock Tokens sit at exactly
-`1e18` today. Two do not, and they prove the mechanism is load-bearing right now:
+The standard is easy to dismiss because most multipliers sit close to `1.0`. They are not
+all at `1.0` and they are not all small. On 2026-12-10, 32 of the 95 canonical Stock Tokens
+had `uiMultiplier() != 1e18`, from `1.001` up to exactly `8`, so the mechanism is
+load-bearing right now:
 
 ```bash
 npm run verify:onchain
 ```
 
+(`verify:onchain` builds `dist/` first, because the script imports the built package.)
+
 ```
 Robinhood Chain mainnet (chain 4663) via https://rpc.mainnet.chain.robinhood.com
-Block 14994060
+Block 134628005
 
 Checking ERC-8056 invariants across all 95 canonical Stock Tokens...
   95/95 tokens implement uiMultiplier()
   totalSupplyUI() == truncating mulDiv(totalSupply, uiMultiplier, 1e18) on every one of them
 
 Tokens with a corporate action already applied (uiMultiplier != 1.0):
-  SGOV   0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5  uiMultiplier() = 1000957519890990718
-         = 1.000957519890990718 shares per token   iShares 0-3 Month Treasury Bond - Robinhood Token
+  AAPL   0xaF3D76f1834A1d425780943C99Ea8A608f8a93f9  uiMultiplier() = 1001090616965388660
+         = 1.00109061696538866 shares per token   Apple - Robinhood Token
+  SGOV   0x92FD66527192E3e61d4DDd13322Aa222DE86F9B5  uiMultiplier() = 1011721228733664937
+         = 1.011721228733664937 shares per token   iShares 0-3 Month Treasury Bond - Robinhood Token
+  SNDK   0xB90A19fF0Af67f7779afF50A882A9CfF42446400  uiMultiplier() = 8000000000000000000
+         = 8 shares per token   Sandisk Corporation - Robinhood Token
   WEEK   0xc93a8c440CEa26D7445dF01729f193b27965099f  uiMultiplier() = 2006182524271844660
          = 2.00618252427184466 shares per token   Roundhill Weekly T-Bill ETF - Robinhood Token
+  ... (the script prints all 32; four are shown here)
 
-Rule 1 on live data (SGOV, feed 0xa0DF4ee0fFf975306345875E3548Fcc519577A11):
-  Chainlink answer            10068131213 (100.68131213 per TOKEN)
-  divided by the multiplier   100.58499999 per SHARE
-  the wrong way (multiply)    100.77771648 <- overstates the share price
+Rule 1 on live data (AAPL, feed 0x6B22A786bAa607d76728168703a39Ea9C99f2cD0):
+  Chainlink answer            34832544231 (348.32544231 per TOKEN)
+  divided by the multiplier   347.94596653 per SHARE
+  the wrong way (multiply)    348.70533194 <- overstates the share price
 
 Pre-ERC-8056 fallback (a real contract with no uiMultiplier()):
   WETH   0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73  implemented = false, resolves to 1000000000000000000 [OK]
 
-PASS: 95 tokens verified, 2 with a live corporate action applied, totalSupplyUI() matches
+PASS: 95 tokens verified, 32 with a live corporate action applied, totalSupplyUI() matches
 truncating mulDiv everywhere, and a non-8056 contract resolves to 1e18 without throwing.
 ```
 
@@ -93,10 +112,12 @@ Three things that output establishes:
 1. **Rule 2 is the chain's own arithmetic.** `totalSupplyUI()` read from each contract equals
    `mulDiv(totalSupply, uiMultiplier, 1e18)` computed locally, on all 95 tokens, with
    truncation. If this package rounded differently it would disagree with the chain here.
-2. **The multipliers that are not 1.0 are accruals, not splits.** SGOV and WEEK are T-bill
-   funds whose multipliers grow as income is distributed. Their holders own more shares than
-   their balances say, continuously, not just after some future split announcement. Any
-   tracker printing `balanceOf` as a share count is already wrong on these two today.
+2. **The multipliers that are not 1.0 are already in use, and they move.** 29 of the 32 sit
+   between `1.0` and about `1.026`, the shape of distributions accruing into the multiplier
+   (SGOV, a T-bill fund, was `1.000957...` when this was first written and is `1.011721...`
+   now). The other three are large: WEEK at `2.006`, SOXX at `3.001` and SNDK at exactly `8`.
+   Holders of all 32 own more shares than their balances say. Any tracker printing
+   `balanceOf` as a share count is already wrong on them today.
 3. **The fallback works against a real contract.** WETH on chain 4663 has no `uiMultiplier()`,
    and `readMultiplierState` reports `implemented: false` with a 1e18 multiplier rather than
    throwing or inventing a number.
@@ -111,7 +132,7 @@ Three things that output establishes:
 npm install erc8056 viem
 ```
 
-Node >= 20. `viem` is a peer dependency, never bundled.
+Node `^22.20.0 || >=24.5.0` (the `engines` range in `package.json`). `viem` is a peer dependency, never bundled.
 
 ## Quickstart
 
@@ -131,7 +152,7 @@ const multiplier = await readUiMultiplier(client, SGOV)
 const balance = tokenAmount(1_000_000_000_000_000_000_000n) // 1000 SGOV tokens
 
 console.log(toDecimalString(balance, 18))                             // '1000' <- tokens
-console.log(toDecimalString(shareEquivalent(balance, multiplier), 18)) // '1000.957519890990718' <- shares
+console.log(toDecimalString(shareEquivalent(balance, multiplier), 18)) // '1011.721228733664937' <- shares (SGOV on 2026-12-10)
 ```
 
 `readUiMultiplier` resolves a token that predates the standard to `1e18` instead of throwing,
@@ -151,8 +172,8 @@ import {
   uiMultiplier,
 } from 'erc8056'
 
-const answer = 10_068_131_213n                             // live SGOV Chainlink answer, 8 decimals
-const multiplier = uiMultiplier(1_000_957_519_890_990_718n)
+const answer = 10_068_131_213n                             // an SGOV Chainlink answer, 8 decimals (captured value)
+const multiplier = uiMultiplier(1_000_957_519_890_990_718n) // the SGOV multiplier at the same capture
 
 const perToken = tokenPriceFromFeed(answer, 8)             // rule 1: no adjustment
 const perShare = sharePriceFromFeed(answer, 8, multiplier) // rule 1: DIVIDE
@@ -338,10 +359,44 @@ submodule (`git submodule update --init`). `npm test` compiles the same contract
   `scripts/verify-onchain.mjs` and `examples/`. The published `erc8056` package has no
   runtime dependency on it, and no opinion about which tokens exist.
 
+## FAQ
+
+### What is ERC-8056?
+
+A Draft ERC, "Scaled UI Amount Extension for ERC-20 Tokens". An ERC-20 token exposes `uiMultiplier()`, a global 1e18-scaled number saying how many shares one token currently represents, plus `balanceOfUI` and `totalSupplyUI`. A split or distribution changes the multiplier instead of any balance. This repository holds a Solidity reference implementation (`contracts/ERC8056.sol`) and the TypeScript package that reads it safely.
+
+### Is a Chainlink price on Robinhood Chain per token or per share?
+
+Per token. The feed answer is already multiplier-adjusted, so divide it by the multiplier to get a share price and never multiply. To value a position, multiply the raw `balanceOf` by the feed price. `sharePriceFromFeed`, `tokenPriceFromFeed` and `positionValue` encode this, and `positionValue` only accepts a `TokenPrice`.
+
+### How do I turn `balanceOf` into a share count?
+
+`balance * uiMultiplier / 1e18`, truncating. Use `shareEquivalent(balance, multiplier)`, which matches the on-chain `balanceOfUI` exactly, or `readShareEquivalent(client, token, owner)`, which prefers `balanceOfUI` and falls back to the arithmetic.
+
+### What happens with a token that has no `uiMultiplier()`?
+
+`readUiMultiplier` resolves it to `1e18`, and `readMultiplierState` also returns `implemented: false` so a UI can label it. A transport failure (a timeout, a bad RPC) is not treated as "no function": it propagates, so an outage cannot silently print every position at 1.0. `isMissingFunctionError` is the discriminator.
+
+### Does a split emit `Transfer` events or move balances?
+
+No. A split changes only `uiMultiplier()` (the reference contract emits `UIMultiplierUpdated`). `balanceOf`, `totalSupply` and every pool invariant are unchanged.
+
+### Is the multiplier constant between blocks?
+
+Not necessarily. A scheduled corporate action flips `uiMultiplier()` at its `effectiveAt` timestamp with no transaction. Read it with the balance, or pass `{ blockNumber }` when reconciling a historical statement. `readScheduledAction` returns the pending action, or `null`.
+
+### Can I use this package to apply a split?
+
+No. It only reads. Use `contracts/ERC8056.sol` as a base for your own token and implement `_authorizeCorporateAction`; the reference `ERC8056StockToken.sol` shows role separation, issuance and ERC-165.
+
+### Which tokens on Robinhood Chain implement it, and how do I check?
+
+`npm run verify:onchain` reads all 95 canonical Stock Tokens on chain 4663 and asserts `totalSupplyUI() == mulDiv(totalSupply, uiMultiplier, 1e18)` on each. At the time of writing 95 of 95 implement `uiMultiplier()` and 32 have a multiplier other than 1.0.
+
+### Do I need Foundry?
+
+Only for `npm run test:sol` (31 Foundry tests). `npm test` compiles the contracts with the `solc` npm package and runs 80 vitest tests with nothing but `npm install`.
+
 ## License
 
 Proprietary, all rights reserved. See [LICENSE](./LICENSE).
-
-## Star History
-
-[![Star History Chart](https://api.star-history.com/svg?repos=nirholas/robinhood-chain-erc8056&type=Date)](https://www.star-history.com/#nirholas/robinhood-chain-erc8056&Date)
