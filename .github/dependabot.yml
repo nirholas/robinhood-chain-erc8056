@@ -12,3 +12,10 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    ignore:
+      # solc 0.9 rejects the ^0.8 pragmas; artifacts are pinned to one compiler.
+      # tsup 9 dts needs the TS compiler API, which TypeScript 7 dropped.
+      - dependency-name: "solc"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
