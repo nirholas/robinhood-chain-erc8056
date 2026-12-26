@@ -78,7 +78,7 @@
     "prepublishOnly": "npm run build && npm test"
   },
   "peerDependencies": {
-    "viem": "^2.58.13"
+    "viem": "^2.58.15"
   },
   "devDependencies": {
     "@openzeppelin/contracts": "^5.6.0",
@@ -88,8 +88,8 @@
     "tsup": "^9.0.0",
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
-    "viem": "^2.58.13",
-    "vite": "^8.4.4",
+    "viem": "^2.58.15",
+    "vite": "^8.4.5",
     "vitest": "^5.1.2"
   },
   "overrides": {
